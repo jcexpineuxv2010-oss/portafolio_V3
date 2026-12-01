@@ -13,7 +13,7 @@
     return c === " " ? ";" : c;
   };
   const COL = (() => {
-    const a = new Array(CODE.length).fill("#9cdcfe");
+    const a = new Array(CODE.length).fill("#bfeed2");
     const paint = (re, c, g = 0) => {
       let m;
       while ((m = re.exec(CODE))) {
@@ -22,24 +22,35 @@
         for (let k = s; k < s + l; k++) a[k] = c;
       }
     };
-    paint(/[{}()\[\];=<>*+\-:.,]/g, "#d4d4d4");
-    paint(/\b0x[0-9A-Fa-f]+\b|\b\d+\b/g, "#b5cea8");
-    paint(/\b([A-Za-z_]\w*)\(/g, "#dcdcaa", 1);
+    paint(/[{}()\[\];=<>*+\-:.,]/g, "#f1f6f6");
+    paint(/\b0x[0-9A-Fa-f]+\b|\b\d+\b/g, "#ffd36e");
+    paint(/\b([A-Za-z_]\w*)\(/g, "#ffe29a", 1);
     paint(
       /\b(const|let|function|return|import|from|export|default|new|git|npm|SELECT|FROM|true)\b/g,
-      "#569cd6",
+      "#ff6b6b",
     );
-    paint(/\b(if|for|await|throw)\b/g, "#c586c0");
-    paint(/"[^"]*"/g, "#ce9178");
+    paint(/\b(if|for|await|throw)\b/g, "#7ee0a1");
+    paint(/"[^"]*"/g, "#ffb4a2");
     return a;
   })();
 
+  const wreath = (i, j) =>
+    (i * 7 + j * 3) % 11 === 0 ? "#ff6b6b" : (i + j) % 3 === 0 ? "#4fc77a" : "#2f9e5e";
+  const xmasText = () => {
+    const n = new Date(),
+      t = new Date(n.getFullYear(), 11, 25),
+      d = Math.round((t - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5);
+    return d > 1 ? `en ${d} días` : d === 1 ? "mañana" : d === 0 ? "hoy" : "entregado [ OK ]";
+  };
+  const xe = $("#xmas");
+  if (xe) xe.textContent = xmasText();
+
   /* ---------- Intro de arranque (estilo terminal) ---------- */
   const LINES = [
-    "> init jc.sft.sys",
+    "> init jc.sft.xmas",
     "> montando /portafolio ....... [ OK ]",
-    "> cargando módulos ......... [ OK ]",
-    "> acceso concedido_",
+    "> encendiendo luces led ..... [ OK ]",
+    "> feliz navidad_",
   ];
   function boot() {
     return new Promise((res) => {
@@ -161,7 +172,7 @@
           vy: 0,
           ch: codeCh(q),
           cur: POOL[Math.floor(Math.random() * POOL.length)],
-          col: COL[q],
+          col: ring ? wreath(i, j) : COL[q],
           a,
           ring,
           delay: reduce ? 0 : rnd(0.2, 1.4),
@@ -217,17 +228,17 @@
         if (Math.random() < 0.004) {
           const q = Math.floor(Math.random() * CODE.length);
           p.ch = codeCh(q);
-          p.col = COL[q];
+          if (!p.ring) p.col = COL[q];
         }
       } else if (Math.random() < 0.08)
         p.cur = POOL[Math.floor(Math.random() * POOL.length)];
       ctx.fillStyle = p.col;
       ctx.globalAlpha = near
         ? p.ring
-          ? 0.45 + 0.3 * p.a
+          ? 0.8 + 0.2 * p.a
           : 0.88 + 0.12 * p.a
         : 0.75;
-      ctx.shadowBlur = near && !p.ring ? 9 : 0;
+      ctx.shadowBlur = near ? (p.ring ? 5 : 9) : 0;
       ctx.shadowColor = p.col;
       ctx.fillText(near ? p.ch : p.cur, p.x, p.y);
     }
@@ -394,7 +405,7 @@
   );
 
   const CMD = {
-    help: "comandos: whoami · skills · projects · contact · github · ls · pwd · updates · clear  (↑ historial)",
+    help: "comandos: whoami · skills · projects · contact · github · ls · pwd · updates · xmas · clear  (↑ historial)",
     whoami: "Juan Carlos — estudiante de Desarrollo Web Full Stack",
     skills:
       "html5 · css3 · javascript · node.js · git  (estudiando: php, linux)",
@@ -403,7 +414,8 @@
     github: "github.com/jcexpineuxv2010-oss",
     ls: "inicio/  sobre-mi/  habilidades/  camino/  proyectos/  actualizaciones/  contacto/",
     pwd: "/home/jc/portafolio",
-    updates: "v2.3.0 — términos, privacidad, footer y actualizaciones (mira ./actualizaciones)",
+    xmas: "git tag v25.12 → deploy " + xmasText(),
+    updates: "v2.4.0 — diseño navideño: luces, nieve de código y corona (mira ./actualizaciones)",
   };
   const out = $("#out"),
     inp = $("#shin"),
@@ -421,6 +433,7 @@
       return;
     }
     let r = CMD[v] || `comando no encontrado: ${v} (prueba help)`;
+    if (v === "sudo apt install navidad") r = "[ OK ] navidad ya está instalada. feliz navidad, dev.";
     if (v === "sudo hire jc") {
       r = "[ OK ] permiso concedido. te llevo a ./contacto ...";
       setTimeout(() => {
@@ -470,11 +483,12 @@
     drops = Array.from({ length: n }, () => ({
       x: rnd(0, RW),
       y: rnd(0, RH),
-      s: reduce ? 0 : rnd(0.2, 0.7),
+      s: reduce ? 0 : rnd(0.3, 0.9),
       sz: rnd(10, 17),
       a: rnd(0.1, 0.32),
       q: Math.floor(Math.random() * CODE.length),
       ph: rnd(0, 6.28),
+      k: Math.random() < 0.4,
     }));
   }
   function rainDraw(now) {
@@ -491,9 +505,9 @@
       if (!reduce && Math.random() < 0.006)
         d.q = Math.floor(Math.random() * CODE.length);
       rx.font = `500 ${d.sz}px "JetBrains Mono",ui-monospace,monospace`;
-      rx.fillStyle = COL[d.q];
-      rx.globalAlpha = d.a;
-      rx.fillText(codeCh(d.q), d.x, d.y);
+      rx.fillStyle = d.k ? "#eaf6f6" : COL[d.q];
+      rx.globalAlpha = d.k ? d.a + 0.15 : d.a;
+      rx.fillText(d.k ? "*" : codeCh(d.q), d.x, d.y);
     }
     rx.globalAlpha = 1;
   }
@@ -523,7 +537,7 @@
       toast.setAttribute("role", "status");
       toast.innerHTML =
         '<span class="toast-cmd">// CONEXIÓN RESTABLECIDA</span>' +
-        '<span class="toast-sub">Bienvenido/a de vuelta a la casa.</span>';
+        '<span class="toast-sub">Bienvenido/a de vuelta. Feliz Navidad.</span>';
       document.body.appendChild(toast);
     }
 
