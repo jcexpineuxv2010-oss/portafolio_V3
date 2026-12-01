@@ -13,7 +13,7 @@
     return c === " " ? ";" : c;
   };
   const COL = (() => {
-    const a = new Array(CODE.length).fill("#9cdcfe");
+    const a = new Array(CODE.length).fill("#bfeed2");
     const paint = (re, c, g = 0) => {
       let m;
       while ((m = re.exec(CODE))) {
@@ -22,15 +22,15 @@
         for (let k = s; k < s + l; k++) a[k] = c;
       }
     };
-    paint(/[{}()\[\];=<>*+\-:.,]/g, "#d4d4d4");
-    paint(/\b0x[0-9A-Fa-f]+\b|\b\d+\b/g, "#b5cea8");
-    paint(/\b([A-Za-z_]\w*)\(/g, "#dcdcaa", 1);
+    paint(/[{}()\[\];=<>*+\-:.,]/g, "#f1f6f6");
+    paint(/\b0x[0-9A-Fa-f]+\b|\b\d+\b/g, "#ffd36e");
+    paint(/\b([A-Za-z_]\w*)\(/g, "#ffe29a", 1);
     paint(
       /\b(const|let|function|return|import|from|export|default|new|git|npm|SELECT|FROM|true)\b/g,
-      "#569cd6",
+      "#ff6b6b",
     );
-    paint(/\b(if|for|await|throw)\b/g, "#c586c0");
-    paint(/"[^"]*"/g, "#ce9178");
+    paint(/\b(if|for|await|throw)\b/g, "#7ee0a1");
+    paint(/"[^"]*"/g, "#ffb4a2");
     return a;
   })();
 
@@ -64,11 +64,12 @@
     drops = Array.from({ length: n }, () => ({
       x: rnd(0, RW),
       y: rnd(0, RH),
-      s: reduce ? 0 : rnd(0.2, 0.7),
+      s: reduce ? 0 : rnd(0.3, 0.9),
       sz: rnd(10, 17),
       a: rnd(0.1, 0.32),
       q: Math.floor(Math.random() * CODE.length),
       ph: rnd(0, 6.28),
+      k: Math.random() < 0.4,
     }));
   }
   function rainDraw(now) {
@@ -85,9 +86,9 @@
       if (!reduce && Math.random() < 0.006)
         d.q = Math.floor(Math.random() * CODE.length);
       rx.font = `500 ${d.sz}px "JetBrains Mono",ui-monospace,monospace`;
-      rx.fillStyle = COL[d.q];
-      rx.globalAlpha = d.a;
-      rx.fillText(codeCh(d.q), d.x, d.y);
+      rx.fillStyle = d.k ? "#eaf6f6" : COL[d.q];
+      rx.globalAlpha = d.k ? d.a + 0.15 : d.a;
+      rx.fillText(d.k ? "*" : codeCh(d.q), d.x, d.y);
     }
     rx.globalAlpha = 1;
   }
@@ -117,7 +118,7 @@
       toast.setAttribute("role", "status");
       toast.innerHTML =
         '<span class="toast-cmd">// CONEXIÓN RESTABLECIDA</span>' +
-        '<span class="toast-sub">Bienvenido/a de vuelta a la casa.</span>';
+        '<span class="toast-sub">Bienvenido/a de vuelta. Feliz Navidad.</span>';
       document.body.appendChild(toast);
     }
 
